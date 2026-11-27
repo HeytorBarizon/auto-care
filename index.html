@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoCare - Sistema de Agendamento Automotivo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <div id="login-screen" class="login-container">
+    <div class="login-card">
+      <div class="logo-box">
+        <i class="fa-solid fa-car-side logo-icon"></i>
+        <h1>Auto<span>Care</span></h1>
+      </div>
+      <p class="login-subtitle">Acessar o Sistema</p>
+
+      <form id="login-form">
+        <div class="input-group">
+          <i class="fa-regular fa-envelope"></i>
+          <input type="text" id="login-user" placeholder="Usuário ou e-mail" value="admin@autocare.com" required>
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="login-pass" placeholder="Senha" value="123456" required>
+        </div>
+        <p id="login-error" class="error-msg"></p>
+        <button type="submit" class="btn-primary btn-full">Entrar</button>
+      </form>
+      <small class="hint">Dica: use qualquer e-mail e senha para entrar</small>
+    </div>
+  </div>
+
+  <!-- SISTEMA PRINCIPAL -->
+  <div id="app-screen" class="app-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <i class="fa-solid fa-car-side logo-icon"></i>
+        <h2>Auto<span>Care</span></h2>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-target="dashboard">
+          <i class="fa-solid fa-house"></i> Dashboard
+        </button>
+        <button class="nav-btn" data-target="clientes">
+          <i class="fa-solid fa-users"></i> Clientes
+        </button>
+        <button class="nav-btn" data-target="servicos">
+          <i class="fa-solid fa-spray-can-sparkles"></i> Serviços
+        </button>
+        <button class="nav-btn" data-target="agendamentos">
+          <i class="fa-regular fa-calendar-check"></i> Agendamentos
+        </button>
+        <button class="nav-btn" data-target="calendario">
+          <i class="fa-regular fa-calendar-days"></i> Calendário
+        </button>
+        <button class="nav-btn" data-target="relatorios">
+          <i class="fa-solid fa-chart-column"></i> Relatórios
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="avatar"><i class="fa-solid fa-user-tie"></i></div>
+          <div>
+            <strong>Administrador</strong>
+            <span class="status-online"><i class="fa-solid fa-circle"></i> Online</span>
+          </div>
+        </div>
+        <button id="btn-logout" class="btn-logout" title="Sair">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle">Visão geral da operação</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" title="Notificações"><i class="fa-regular fa-bell"></i></button>
+          <div class="profile-badge"><i class="fa-solid fa-user"></i></div>
+        </div>
+      </header>
+
+      <!-- ABA: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon orange"><i class="fa-solid fa-users"></i></div>
+            <span class="kpi-label">Clientes</span>
+            <h2 id="kpi-clientes">128</h2>
+            <span class="kpi-trend positive"><i class="fa-solid fa-arrow-up"></i> +12%</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon orange"><i class="fa-solid fa-wrench"></i></div>
+            <span class="kpi-label">Serviços</span>
+            <h2 id="kpi-servicos">5</h2>
+            <span class="kpi-trend neutral">0%</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon orange"><i class="fa-regular fa-calendar-check"></i></div>
+            <span class="kpi-label">Agendamentos</span>
+            <h2 id="kpi-agendamentos">24</h2>
+            <span class="kpi-trend positive"><i class="fa-solid fa-arrow-up"></i> +33%</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon orange"><i class="fa-solid fa-dollar-sign"></i></div>
+            <span class="kpi-label">Faturamento Previsto</span>
+            <h2 id="kpi-faturamento">R$ 8.750,00</h2>
+            <span class="kpi-trend positive"><i class="fa-solid fa-arrow-up"></i> +18%</span>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-regular fa-calendar"></i> Agendamentos de Hoje</h3>
+              <button class="link-btn" onclick="switchTab('agendamentos')">Ver todos</button>
+            </div>
+            <div id="today-appointments-list" class="appointments-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-regular fa-calendar-days"></i> Calendário de Agendamentos</h3>
+            </div>
+            <div class="mini-calendar">
+              <div class="cal-nav">
+                <button id="prev-month"><i class="fa-solid fa-chevron-left"></i></button>
+                <strong id="cal-month-year">Março de 2025</strong>
+                <button id="next-month"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <div class="cal-weekdays">
+                <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+              </div>
+              <div id="cal-days-grid" class="cal-days"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA: CLIENTES -->
+      <section id="tab-clientes" class="tab-content">
+        <div class="card">
+          <h3>Cadastrar Novo Cliente</h3>
+          <form id="form-cliente" class="inline-form">
+            <input type="text" id="cli-nome" placeholder="Nome completo" required>
+            <input type="text" id="cli-telefone" placeholder="Telefone / WhatsApp" required>
+            <input type="text" id="cli-veiculo" placeholder="Veículo (Ex: Honda Civic - Prata)" required>
+            <button type="submit" class="btn-primary">Adicionar Cliente</button>
+          </form>
+        </div>
+        <div class="card mt-20">
+          <h3>Lista de Clientes</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>Veículo</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-clientes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABA: SERVIÇOS -->
+      <section id="tab-servicos" class="tab-content">
+        <div class="card">
+          <h3>Cadastrar Serviço Automotivo</h3>
+          <form id="form-servico" class="inline-form">
+            <input type="text" id="srv-nome" placeholder="Nome do serviço" required>
+            <input type="number" id="srv-preco" placeholder="Valor (R$)" step="0.01" required>
+            <input type="text" id="srv-duracao" placeholder="Duração (Ex: 2h)" required>
+            <button type="submit" class="btn-primary">Salvar Serviço</button>
+          </form>
+        </div>
+        <div class="card mt-20">
+          <h3>Catálogo de Serviços</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Serviço</th>
+                <th>Duração</th>
+                <th>Valor</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-servicos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABA: AGENDAMENTOS -->
+      <section id="tab-agendamentos" class="tab-content">
+        <div class="card">
+          <h3>Novo Agendamento</h3>
+          <form id="form-agendamento" class="inline-form">
+            <select id="agd-cliente" required></select>
+            <select id="agd-servico" required></select>
+            <input type="time" id="agd-hora" required>
+            <select id="agd-status">
+              <option value="Agendado">Agendado</option>
+              <option value="Em atendimento">Em atendimento</option>
+              <option value="Concluído">Concluído</option>
+            </select>
+            <button type="submit" class="btn-primary">Agendar</button>
+          </form>
+        </div>
+        <div class="card mt-20">
+          <h3>Controle de Atendimentos</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Horário</th>
+                <th>Cliente</th>
+                <th>Serviço</th>
+                <th>Valor</th>
+                <th>Status</th>
+                <th>Alterar Status</th>
+              </tr>
+            </thead>
+            <tbody id="lista-agendamentos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABA: CALENDÁRIO -->
+      <section id="tab-calendario" class="tab-content">
+        <div class="card">
+          <h3>Agenda Mensal</h3>
+          <p>Selecione uma data no painel inicial para filtrar ou visualizar os horários ocupados da oficina.</p>
+          <div id="calendar-summary" class="mt-20"></div>
+        </div>
+      </section>
+
+      <!-- ABA: RELATÓRIOS -->
+      <section id="tab-relatorios" class="tab-content">
+        <div class="card">
+          <h3>Resumo Financeiro e Operacional</h3>
+          <div class="kpi-grid mt-20">
+            <div class="kpi-card">
+              <span class="kpi-label">Atendimentos Concluídos</span>
+              <h2 id="rel-concluidos">0</h2>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Faturamento Realizado</span>
+              <h2 id="rel-realizado">R$ 0,00</h2>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Ticket Médio</span>
+              <h2 id="rel-ticket">R$ 0,00</h2>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
